@@ -9,6 +9,7 @@
   /* --u: één maat voor alles, zodat het spel in het venster past zonder schuiven; de drie kleuren horen bij de achtergrond: lucht bovenaan, lucht aan de einder, grond onderaan */
   :root { --u: min(1vw, 1.78vh); --lucht: #6fbdf0; --einder: #dcf2ff; --grond: #e9f6cf;
           --klein: max(.7rem, calc(1.3 * var(--u))); --groot: max(.9rem, calc(1.7 * var(--u))); }  /* lettergrootte van de kansen en van de boodschap */
+  @media (orientation: portrait) { :root { --u: min(1.4vw, 1.1vh); } }  /* staand is er hoogte over: alles mag groter */
   [data-decor=strand] { --lucht: #5fbcec; --einder: #e3f6ff; --grond: #fbf1d6; }
   [data-decor=winter] { --lucht: #9fcdee; --einder: #f0f8fd; --grond: #f4f9fd; }
   body { margin: 0; font-family: "Century Gothic", "Comic Sans MS", Verdana, sans-serif; color: #1d3557;
@@ -31,11 +32,14 @@
   button:active:not(:disabled) { transform: translateY(.2em); --diep: .04em; }
   button:focus-visible { outline: 4px solid #ff9f1c; outline-offset: 2px; }
   .boeken button { padding: .3em .8em; }
-  body > .boeken { margin-top: .3em; }
+  main { display: contents; }
+  main > .boeken { margin-top: .3em; }
+  @media (max-width: 1100px) { main > .boeken { gap: .5em .3em; } }  /* ook met het langere opschrift "kernwoorden" op één regel */
+  button, select { min-width: 44px; min-height: 44px; touch-action: manipulation; }  /* groot genoeg voor een kindervinger; twee keer snel tikken zoomt niet in */
   select { font: inherit; font-weight: bold; cursor: pointer; border-radius: .5em; color: #1d3557; padding: .3em .4em; }
   #thema { max-width: 8.5em; }
   .tempo { white-space: nowrap; }
-  .tempo input { width: max(5rem, calc(9 * var(--u))); accent-color: #1d3557; vertical-align: middle; cursor: pointer; }
+  .tempo input { width: max(5rem, calc(9 * var(--u))); height: 44px; accent-color: #1d3557; vertical-align: middle; cursor: pointer; }
   select:focus-visible, .tempo input:focus-visible { outline: 4px solid #ff9f1c; outline-offset: 2px; }
   .boeken button[aria-pressed=true] { background: #1d3557; color: #fff; --kant: #0c1a30; --diep: .06em; transform: translateY(.18em); }  /* ingedrukt */
   .toneel { flex: 1 1 0; min-height: 18vh; width: 100%; position: relative; }
@@ -79,10 +83,11 @@
   .rij { display: grid; gap: calc(.9 * var(--u)) calc(.5 * var(--u)); width: min(96vw, calc(100 * var(--u))); margin-bottom: calc(1 * var(--u)); }
   #letters { grid-template-columns: repeat(13, 1fr); }
   #klanken { grid-template-columns: repeat(15, 1fr); }
-  .rij button { font-size: max(1rem, calc(2.1 * var(--u))); padding: .1em 0; }
+  .rij button { font-size: max(1rem, calc(2.1 * var(--u))); padding: .1em 0; min-width: 0; }  /* smaller dan 44px mag hier: anders passen de klanken op een gsm niet naast elkaar */
   #klanken button { --vlak: #ffe08a; --kant: #dba93a; font-size: max(.8rem, calc(1.7 * var(--u))); }
   .rij button.goed, #klanken button.goed { --vlak: #b7e4a3; --kant: #7dbd61; }
   .rij button.fout, #klanken button.fout { --vlak: #f6b1a8; --kant: #d97c6f; }
+  .rij button.fout { text-decoration: line-through .14em; }  /* juist of fout is ook zonder kleur te zien */
   .rij button:disabled { cursor: default; opacity: .75; box-shadow: none; transform: translateY(.2em); }
   #nieuw { margin: .2em 0 .7em; padding: .3em 1.2em; font-size: max(1rem, calc(1.7 * var(--u))); --vlak: #ffd166; --kant: #dc9c1f; }
   .klaar #nieuw { animation: wenk 1s ease-in-out infinite alternate; }
@@ -96,7 +101,7 @@
   dialog button { padding: .3em 1em; }
   dialog button.start { --vlak: #ffd166; --kant: #dc9c1f; }
   /* menu met instellingen */
-  #menu label { display: block; margin: .7em 0; }
+  #menu label { display: block; padding: .75em 0; }
   #menu small { opacity: .75; }
   #menu input { width: 1.1em; height: 1.1em; margin: 0 .4em 0 0; padding: 0; vertical-align: -.12em; accent-color: #1d3557; }
   .boeken button:disabled { opacity: .4; cursor: default; }  /* werkboek zonder kernwoorden */
@@ -136,6 +141,19 @@
   @keyframes stoet { to { transform: translateX(calc(-104vw - 100%)); } }
   .confetti { position: fixed; top: -3vh; width: 1.6vh; height: 2.6vh; pointer-events: none; animation: val linear forwards; }
   @keyframes val { to { transform: translateY(108vh) rotate(720deg); } }
+  /* gsm: de knoppen bovenaan tonen enkel hun prentje, de naam blijft er voor een schermlezer */
+  @media (max-width: 600px) and (orientation: portrait), (max-height: 480px) {
+    .boeken { gap: .5em .3em; }
+    .boeken button { padding: .3em .6em; }
+    .naam { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  }
+  /* staande gsm: grotere toetsen, in meer rijen */
+  @media (max-width: 600px) and (orientation: portrait) {
+    .rij { gap: 7px 3px; width: calc(100vw - 6px); }
+    #letters { grid-template-columns: repeat(7, 1fr); }
+    #klanken { grid-template-columns: repeat(8, 1fr); }
+    #soort { flex-basis: 100%; text-align: center; }
+  }
   @media (prefers-reduced-motion: reduce) {
     *, .ding { animation: none !important; transition: opacity .2s !important; }
     .ding.weg { transform: none; }
@@ -147,13 +165,14 @@
   <h1>galgje met mol en beer</h1>
   <div id="score" aria-live="polite">⭐ 0</div>
   <div class="boeken">
-    <button id="geluid" aria-pressed="true">🔊 geluid</button>
+    <button id="geluid" aria-pressed="true">🔊<span class="naam"> geluid</span></button>
     <select id="stem" aria-label="kies een stem om voor te lezen" hidden></select>
-    <button id="scherm" aria-pressed="false">🖥️ volledig scherm</button>
-    <button id="decor" title="andere achtergrond">🖼️ achtergrond</button>
-    <button id="instel" aria-haspopup="dialog" title="instellingen: kernwoorden, losse letters, tekening of 3D">⚙️ menu</button>
+    <button id="scherm" aria-pressed="false">🖥️<span class="naam"> volledig scherm</span></button>
+    <button id="decor" title="andere achtergrond">🖼️<span class="naam"> achtergrond</span></button>
+    <button id="instel" aria-haspopup="dialog" title="instellingen: kernwoorden, losse letters, tekening of 3D">⚙️<span class="naam"> menu</span></button>
   </div>
 </header>
+<main>
 <div class="boeken" role="group" aria-label="kies een werkboek">
   <span id="soort" aria-hidden="true">werkboek</span>
   <button data-boek="1" aria-label="werkboek 1">1</button>
@@ -434,13 +453,14 @@
 </svg>
 </div>
 
-<div id="woord" aria-label="het woord"></div>
+<div id="woord" role="img" aria-label="het woord"></div>
 <div id="kansen" aria-hidden="true"></div>
 <div id="status" aria-live="polite"></div>
 <div id="herkomst"></div>
 <div class="rij" id="letters" role="group" aria-label="letters"></div>
 <div class="rij" id="klanken" role="group" aria-label="klanken"></div>
 <button id="nieuw">nieuw woord</button>
+</main>
 
 <dialog id="menu" aria-labelledby="menutitel">
   <form method="dialog">
@@ -455,7 +475,7 @@
 <dialog id="venster" aria-labelledby="vraag">
   <form method="dialog">
     <label id="vraag" for="invoer">typ je eigen woord (de klas ziet alleen bolletjes)</label>
-    <input id="invoer" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="14">
+    <input id="invoer" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
     <p id="melding" role="alert"></p>
     <div class="knoppen">
       <button type="button" id="annuleer">annuleer</button>
@@ -535,15 +555,19 @@ function toets(k, rij) {
 [...KLANKEN.slice(1), "sch"].forEach(k => toets(k, "klanken"));
 NAMEN.forEach(() => $("kansen").append(document.createElement("i")));
 
+// alle geluidjes lopen langs `uit`: dat losmaken legt ook stil wat nog gepland staat (fanfare, trombone)
+let uit;
+const stilte = () => { uit?.disconnect(); uit = null; };
 // één toon die van f1 naar f2 glijdt; alle geluidjes zijn hiermee gemaakt
 function glij(f1, f2, duur, soort = "sine", wacht = 0) {
   if (stil) return;
   ac ??= new AudioContext();
-  if (ac.state === "suspended") ac.resume();
+  if (ac.state !== "running") ac.resume();  // op een iPad ook "interrupted", bv. na een oproep
+  if (!uit) { uit = ac.createGain(); uit.connect(ac.destination); }
   const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + wacht;
   o.type = soort; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(f2, t + duur);
   g.gain.setValueAtTime(.15, t); g.gain.exponentialRampToValueAtTime(.001, t + duur);
-  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + duur + .02);
+  o.connect(g).connect(uit); o.start(t); o.stop(t + duur + .02);
 }
 const piep = (tonen, soort) => tonen.forEach((f, i) => glij(f, f, .25, soort, i * .13));
 
@@ -554,15 +578,19 @@ console.assert(punt({ name: "Microsoft Dena Online (Natural) - Dutch (Belgium)",
   && punt({ name: "Microsoft Colette Online (Natural) - Dutch (Netherlands)", lang: "nl-NL" }) > punt({ name: "Microsoft Bart - Dutch (Belgium)", lang: "nl-BE" }), "stemmen staan in de verkeerde volgorde");
 const bewaar = (k, v) => { try { localStorage.setItem("galgje-" + k, v); } catch {} };  // lukt niet overal, dan onthoudt het spel niets
 const bewaard = k => { try { return localStorage.getItem("galgje-" + k) || ""; } catch { return ""; } };
-let stemmen = [], beurt = 0, klip;
+let stemmen = [], beurt = 0;
+const klip = new Audio();  // altijd dezelfde speler: de browser laat er per pagina maar een duizendtal toe
+// een iPad laat de stem pas toe als ze bij een tik begint; het woord komt na het winnen pas 1,8 s later, dus openen we ze bij de eerste tik
+addEventListener("click", () => { klip.load(); window.speechSynthesis?.speak(new SpeechSynthesisUtterance("")); }, { once: true, capture: true });
 function laadStemmen() {  // de lijst komt soms pas na het laden van de pagina binnen
   stemmen = (window.speechSynthesis?.getVoices() || []).filter(v => v.lang.startsWith("nl") && !/google/i.test(v.name)).sort((a, b) => punt(b) - punt(a));
+  const nu = $("stem").value;
   const wie = v => /bart|arnaud|maarten|frank|xander/i.test(v.name) ? "👨 " : /dena|colette|fenna|ellen|claire/i.test(v.name) ? "👩 " : "🗣️ ";
   $("stem").replaceChildren(new Option("👩 Sienna", "opname:sienna"), new Option("👩 Dena", "opname:dena"), new Option("👨 Arnaud", "opname:arnaud"), new Option("👩 Helena", "opname:helena"), new Option("👩 Nadine", "opname:nadine"), new Option("👨 Arthur", "opname:arthur"),
     ...stemmen.filter(v => !/dena|arnaud/i.test(v.name))  // die staan er al als opname; voor een eigen woord blijven ze wel de terugval
       .map(v => new Option(wie(v) + v.name.replace(/^Microsoft | Online.*| - .*/g, ""), v.name)),
     new Option("🔀 afwisselen", "wissel"));  // afwisselen: bij elk nieuw woord om beurt Sienna, Dena, Arnaud, Helena, Arthur en Nadine
-  if ([...$("stem").options].some(o => o.value === bewaard("stem"))) $("stem").value = bewaard("stem");
+  for (const keuze of [nu, bewaard("stem")]) if ([...$("stem").options].some(o => o.value === keuze)) $("stem").value = keuze;
   $("stem").hidden = false;
 }
 laadStemmen();
@@ -578,7 +606,7 @@ const metN = tekst => tekst.replace(/([aeiouy][a-z]*[^aeiou\W]en)\b/g, "$1n");
 console.assert(metN("laken") === "lakenn" && metN("jongen") === "jongenn" && metN("pen") === "pen" && metN("schoen") === "schoen"
   && metN("seizoen") === "seizoen" && metN("steen") === "steen", "eind-n wordt fout aangevuld");
 
-const zwijg = () => { clearTimeout(straks); window.speechSynthesis?.cancel(); klip?.pause(); };
+const zwijg = () => { clearTimeout(straks); window.speechSynthesis?.cancel(); klip.pause(); };
 // tempo 1 = gewoon; de regelaar geeft .3 (traagst) tot 1
 function zeg(tekst, wacht = 0, tempo = 1) {
   zwijg();
@@ -587,14 +615,17 @@ function zeg(tekst, wacht = 0, tempo = 1) {
     const keuze = $("stem").value === "wissel" ? "opname:" + ["sienna", "dena", "arnaud", "helena", "arthur", "nadine"][beurt % 6] : $("stem").value;
     const opname = keuze.startsWith("opname:") && ((!FOUT[keuze.slice(7)]?.includes(tekst) && OPNAMES[keuze.slice(7)][tekst]) || OPNAMES.dena[tekst]);  // niet of fout ingesproken door deze stem: dan zegt Dena het
     if (opname) {
-      klip ||= new Audio();  // altijd dezelfde speler: de browser laat er per pagina maar een duizendtal toe
       klip.src = "data:audio/mpeg;base64," + opname;
       // onder half tempo geeft de browser geen geluid meer; ook de standaardsnelheid zetten, want na een nieuwe src begint de speler daar weer op
       klip.defaultPlaybackRate = klip.playbackRate = Math.min(1, .5 + (tempo - .3) * 5 / 7);
       klip.play().catch(() => {});
       return;
     }
-    if (!window.speechSynthesis) return;
+    const er = window.speechSynthesis?.getVoices() || [];
+    if (!window.speechSynthesis || (er.length && !er.some(v => v.lang.startsWith("nl")))) {  // liever geen stem dan een Engelse
+      if (!klaar) $("status").textContent = "dit toestel heeft geen Nederlandse stem: zeg het woord zelf";
+      return;
+    }
     const u = new SpeechSynthesisUtterance(tekst);  // een eigen woord is niet ingesproken: dan leest de stem van het toestel
     u.lang = "nl-BE"; u.rate = Math.min(tempo, .8);
     u.voice = stemmen.find(v => v.name === keuze) || stemmen[0] || null;
@@ -640,6 +671,7 @@ function nieuw(eigen) {
   const lijst = bron(boek, thema);
   let w = typeof eigen === "string" ? eigen : "";
   if (!w) do { w = lijst[Math.floor(Math.random() * lijst.length)]; } while (w === woord && lijst.length > 1);
+  stilte();
   if (woord) glij(300, 800, .15);  // plop, niet bij het laden van de pagina
   zwijg();
   woord = w; delen = $("los").checked ? [...w] : splits(w); geraden = new Set(); fouten = 0; klaar = false; beurt++;
@@ -654,6 +686,7 @@ function nieuw(eigen) {
 
 function toon(nieuwe) {
   $("woord").style.setProperty("--n", delen.length);
+  $("woord").setAttribute("aria-label", "het woord: " + delen.map(k => geraden.has(k) || klaar ? k : "leeg vakje").join(", "));
   $("woord").replaceChildren(...delen.map(k => {
     const s = document.createElement("span"), open = geraden.has(k);
     s.textContent = open || klaar ? k : " ";
@@ -719,9 +752,9 @@ $("figuur").onchange = () => figuur($("figuur").value);
 figuur(bewaard("figuur") === "drie" ? "drie" : "tek");
 $("geluid").onclick = () => {
   stil = !stil;
-  if (stil) zwijg();
+  if (stil) { zwijg(); stilte(); }
   $("geluid").setAttribute("aria-pressed", !stil);
-  $("geluid").textContent = stil ? "🔇 geluid" : "🔊 geluid";
+  $("geluid").firstChild.data = stil ? "🔇" : "🔊";
 };
 $("scherm").hidden = !document.fullscreenEnabled;  // bv. iPhone kan dit niet: dan geen knop
 $("scherm").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
@@ -734,7 +767,7 @@ $("venster").querySelector("form").onsubmit = e => {
   const w = $("invoer").value.trim().toLowerCase();
   if (!/^[a-z]{2,14}$/.test(w)) {
     e.preventDefault();
-    $("melding").textContent = "gebruik 2 tot 14 letters, zonder spaties of tekens";
+    $("melding").textContent = "gebruik 2 tot 14 gewone letters: geen spaties, streepjes of accenten";
     return;
   }
   nieuw(w);
@@ -742,7 +775,9 @@ $("venster").querySelector("form").onsubmit = e => {
 // het toetsenbord raadt losse letters; klanken kies je met de gele toetsen
 addEventListener("keydown", e => {
   if (e.ctrlKey || e.altKey || e.metaKey || document.querySelector("dialog[open]")) return;
-  if (/^[a-z]$/i.test(e.key)) raad(e.key.toLowerCase());
+  if (!/^[a-z]$/i.test(e.key)) return;
+  e.preventDefault();  // staat de aandacht nog op een lijst, dan koos de letter t anders ook thema 1
+  raad(e.key.toLowerCase());
 });
 // Menu met instellingen: enkel de kernwoorden, en klanken samen (n-eu-s) of elke letter apart (n-e-u-s); de keuzes worden onthouden.
 function kies() {  // een werkboek of thema zonder kernwoorden kan niet gekozen worden als alleen de kernwoorden meedoen
