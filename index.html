@@ -15,6 +15,9 @@
   body { margin: 0; font-family: "Century Gothic", "Comic Sans MS", Verdana, sans-serif; color: #1d3557;
          background: linear-gradient(var(--lucht) 45%, var(--grond) 45%) fixed; overflow-x: hidden;
          height: 100vh; height: 100dvh; display: flex; flex-direction: column; align-items: center; padding: 1vh 2vw; }
+  /* een vinger die over het bord sleept: kleurt geen letters blauw, bladert niet terug naar de vorige pagina en herlaadt niet */
+  html, body { -webkit-user-select: none; user-select: none; overscroll-behavior: none; }
+  #invoer { -webkit-user-select: text; user-select: text; }
   header { display: flex; align-items: center; gap: .4em .5em; flex-wrap: wrap; justify-content: center; }
   /* witte rand en een schaduw: de titel komt los van de lucht */
   header .boeken { gap: .4em; }  /* krap: de kopregel moet ook op een scherm van 1024 breed op één regel passen */
@@ -742,6 +745,8 @@ document.querySelectorAll(".boeken button[data-boek]").forEach(b => b.onclick = 
 $("thema").onchange = () => { thema = +$("thema").value; nieuw(); };
 // na het kiezen in een lijst gaat de aandacht weg van die lijst: anders verspringt ze als de klas daarna letters typt
 addEventListener("change", e => e.target.matches("select") && e.target.blur());
+// lang drukken op een aanraakbord opent anders het menu van de browser bovenop het spel; in het tekstvak mag het wel, om te plakken
+addEventListener("contextmenu", e => e.target !== $("invoer") && e.preventDefault());
 // achtergrond: de knop loopt de achtergronden af; de keuze wordt onthouden
 const DECORS = ["weide", "strand", "winter"];
 function decor(naam) { document.body.dataset.decor = naam; $("decor").setAttribute("aria-label", "andere achtergrond, nu " + naam); bewaar("decor", naam); }
